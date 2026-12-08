@@ -879,3 +879,112 @@ html[data-theme="light"] .footer-links a {
 html[data-theme="light"] .footer-links a:hover {
   color: #d97706 !important;
 }
+
+
+/* =========================================
+   CLEAN NAVBAR SPACING & LEARN DROPDOWN
+   ========================================= */
+.nav-wrap {
+  max-width: 1240px;
+  gap: 28px;
+}
+
+.brand {
+  flex-shrink: 0;
+}
+
+nav.main-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+nav.main-nav a,
+.nav-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--ink-muted, #a9aedb);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+nav.main-nav a:hover,
+.nav-dropdown-trigger:hover,
+.nav-dropdown.open .nav-dropdown-trigger {
+  color: var(--ink, #f5f3ea);
+  background: var(--bg-alt, #171b36);
+}
+
+nav.main-nav a.active,
+.nav-dropdown-trigger.active {
+  background: var(--accent, #ffb238);
+  color: #161208;
+  font-weight: 600;
+}
+
+/* DROPDOWN */
+/* Header & Nav clipping fix */
+header.site-header,
+.nav-wrap,
+nav.main-nav {
+  overflow: visible !important;
+}
+
+.nav-dropdown {
+  position: relative;
+}
+
+/* Higher specificity so nav.main-nav ul doesn't override it */
+nav.main-nav ul.nav-dropdown-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  min-width: 235px;
+  padding: 8px;
+  background: var(--bg-alt, #171b36);
+  border: 1px solid var(--line, #2b2f57);
+  border-radius: 14px;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+nav.main-nav ul.nav-dropdown-menu a {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 0.9rem;
+}
+
+nav.main-nav ul.nav-dropdown-menu a:hover {
+  background: var(--bg-alt-2, #1e2344);
+  color: var(--accent, #ffb238);
+}
+
+nav.main-nav ul.nav-dropdown-menu a.active {
+  background: rgba(255, 178, 56, 0.16);
+  color: var(--accent, #ffb238);
+}
+
+@media (max-width: 900px) {
+  nav.main-nav ul.nav-dropdown-menu {
+    position: static;
+    box-shadow: none;
+    margin-top: 6px;
+    background: var(--bg, #0f1226);
+  }
+}

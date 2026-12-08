@@ -83,7 +83,7 @@ setAddedProducts((previous) =>
 return (
 <> <Navbar />
 
-```
+
   <main className="resources-page">
     {/* ================= HEADER ================= */}
 

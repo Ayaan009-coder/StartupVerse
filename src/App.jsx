@@ -17,6 +17,8 @@ import Resources from "./pages/Resources";
 import Cart from "./context/Cart";
 import Contact from "./pages/Contact";
 import Login from "./pages/Login";
+import IdeaGenerator from "./pages/IdeaGenerator";
+import Podcasts from "./pages/Podcasts";
 
 import { DictionaryProvider } from "./context/DictionaryContext";
 import { ThemeProvider } from "./context/ThemeContext";
@@ -50,6 +52,8 @@ function App() {
                 <Route path="/fundamentals" element={<Fundamentals />} />
                 <Route path="/dictionary" element={<Dictionary />} />
                 <Route path="/resources" element={<Resources />} />
+                <Route path="/idea-generator" element={<IdeaGenerator />} />
+                <Route path="/podcasts" element={<Podcasts />} />
                 <Route path="/cart" element={<Cart />} />
                 <Route path="/contact" element={<Contact />} />
               </Route>
