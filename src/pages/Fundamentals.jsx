@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -104,7 +103,95 @@ function Fundamentals() {
     }
   };
 
+
   const activeNotification = notifications[scenario];
+
+  // Custom notification composer + local demo history
+  const [customApp, setCustomApp] = useState("Zomato");
+  const [customTitle, setCustomTitle] = useState("A special offer is waiting!");
+  const [customBody, setCustomBody] = useState("Open the app and explore today's offers.");
+  const [sentNotifications, setSentNotifications] = useState([]);
+  const [notificationStatus, setNotificationStatus] = useState("");
+
+  const formatINR = (value) =>
+    `₹${Math.round(Number(value) || 0).toLocaleString("en-IN")}`;
+
+  const resetCalculator = () => {
+    setAdSpend(50000);
+    setNewCustomers(100);
+    setAov(450);
+    setOrdersPerYear(8);
+    setMargin(25);
+  };
+
+  const loadCalculatorPreset = (preset) => {
+    if (preset === "starter") {
+      setAdSpend(20000);
+      setNewCustomers(80);
+      setAov(350);
+      setOrdersPerYear(5);
+      setMargin(20);
+    } else if (preset === "growth") {
+      setAdSpend(100000);
+      setNewCustomers(500);
+      setAov(600);
+      setOrdersPerYear(10);
+      setMargin(30);
+    } else {
+      resetCalculator();
+    }
+  };
+
+  const sendCustomNotification = async () => {
+    const title = customTitle.trim();
+    const body = customBody.trim();
+
+    if (!title || !body) {
+      setNotificationStatus("Please enter both a notification title and message.");
+      return;
+    }
+
+    const entry = {
+      id: Date.now(),
+      app: customApp,
+      title,
+      body,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    setSentNotifications((previous) => [entry, ...previous].slice(0, 5));
+    setNotificationStatus("Notification added to the demo preview.");
+
+    // Browser notifications work on localhost or a secure HTTPS site.
+    if ("Notification" in window) {
+      try {
+        let permission = Notification.permission;
+        if (permission === "default") {
+          permission = await Notification.requestPermission();
+        }
+
+        if (permission === "granted") {
+          new Notification(title, {
+            body,
+            tag: "fundamentals-manual-notification"
+          });
+          setNotificationStatus("Notification sent to this browser and added to the preview.");
+        } else {
+          setNotificationStatus("Saved in the preview. Allow browser notifications to show a desktop notification.");
+        }
+      } catch {
+        setNotificationStatus("Saved in the preview. Browser notification could not be displayed here.");
+      }
+    } else {
+      setNotificationStatus("Saved in the preview. This browser does not support desktop notifications.");
+    }
+  };
+
+  const clearNotificationHistory = () => {
+    setSentNotifications([]);
+    setNotificationStatus("Notification history cleared.");
+  };
+
 
 
   return (
@@ -251,265 +338,88 @@ function Fundamentals() {
             CAC / LTV CALCULATOR
         ========================= */}
 
-        <div
-          className="calc-card"
-          style={{ margin: "48px 0" }}
-        >
-
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              flexWrap: "wrap",
-              gap: "12px",
-              marginBottom: "20px"
-            }}
-          >
-
+        <section className="calc-card calculator-shell" aria-labelledby="calculator-heading">
+          <div className="calculator-topbar">
             <div>
-              <span className="tag green">
-                Interactive Tool
-              </span>
-
-              <h3
-                style={{
-                  fontSize: "1.35rem",
-                  marginTop: "6px"
-                }}
-              >
-                Quick CAC & LTV Health Check
-              </h3>
+              <span className="tag green">Interactive calculator</span>
+              <h2 id="calculator-heading">CAC & LTV Calculator</h2>
+              <p>Enter your business numbers and instantly check your customer economics.</p>
             </div>
-
-            <div
-              id="outBadge"
-              className={`result-badge ${badgeClass}`}
-            >
-              {badgeText}
-            </div>
-
+            <div className={`result-badge ${badgeClass}`}>{badgeText}</div>
           </div>
 
-
-          <div className="calc-grid">
-
-            <div className="calc-inputs">
-
-              <div className="form-group">
-                <label htmlFor="calcAdSpend">
-                  Monthly Marketing Budget:
-                  <span
-                    style={{
-                      color: "var(--accent-yellow)"
-                    }}
-                  >
-                    {" "}₹
-                  </span>
-                </label>
-
-                <input
-                  type="number"
-                  id="calcAdSpend"
-                  className="calc-input"
-                  value={adSpend}
-                  step="5000"
-                  onChange={(e) =>
-                    setAdSpend(Number(e.target.value))
-                  }
-                />
+          <div className="calculator-layout">
+            <div className="calculator-controls">
+              <div className="calculator-toolbar">
+                <span className="calculator-label">BUSINESS INPUTS</span>
+                <div className="calculator-actions">
+                  <button type="button" className="calc-small-btn" onClick={() => loadCalculatorPreset("starter")}>Starter</button>
+                  <button type="button" className="calc-small-btn" onClick={() => loadCalculatorPreset("growth")}>Growth</button>
+                  <button type="button" className="calc-small-btn" onClick={resetCalculator}>Reset</button>
+                </div>
               </div>
 
-
-              <div className="form-group">
-                <label htmlFor="calcNewCustomers">
-                  Naye Customers per Month:
-                </label>
-
-                <input
-                  type="number"
-                  id="calcNewCustomers"
-                  className="calc-input"
-                  value={newCustomers}
-                  step="10"
-                  onChange={(e) =>
-                    setNewCustomers(Number(e.target.value))
-                  }
-                />
+              <div className="calculator-input-grid">
+                <div className="form-group">
+                  <label htmlFor="calcAdSpend">Monthly marketing budget <span>₹</span></label>
+                  <input type="number" min="0" id="calcAdSpend" className="calc-input" value={adSpend}
+                    onChange={(e) => setAdSpend(Math.max(0, Number(e.target.value)))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="calcNewCustomers">New customers / month</label>
+                  <input type="number" min="1" id="calcNewCustomers" className="calc-input" value={newCustomers}
+                    onChange={(e) => setNewCustomers(Math.max(1, Number(e.target.value)))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="calcAOV">Average order value (AOV) <span>₹</span></label>
+                  <input type="number" min="0" id="calcAOV" className="calc-input" value={aov}
+                    onChange={(e) => setAov(Math.max(0, Number(e.target.value)))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="calcOrdersPerYear">Orders per user / year</label>
+                  <input type="number" min="0" id="calcOrdersPerYear" className="calc-input" value={ordersPerYear}
+                    onChange={(e) => setOrdersPerYear(Math.max(0, Number(e.target.value)))} />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="calcMargin">Profit margin <span>%</span></label>
+                  <input type="number" min="0" max="100" id="calcMargin" className="calc-input" value={margin}
+                    onChange={(e) => setMargin(Math.min(100, Math.max(0, Number(e.target.value))))} />
+                </div>
               </div>
-
-
-              <div className="form-group">
-                <label htmlFor="calcAOV">
-                  Average Order Value (AOV):
-                </label>
-
-                <input
-                  type="number"
-                  id="calcAOV"
-                  className="calc-input"
-                  value={aov}
-                  step="50"
-                  onChange={(e) =>
-                    setAov(Number(e.target.value))
-                  }
-                />
-              </div>
-
+              <p className="calculator-note">LTV is estimated over 2 years using order value × annual order frequency × 2 × profit margin.</p>
             </div>
 
-
-            <div className="calc-inputs">
-
-              <div className="form-group">
-                <label htmlFor="calcOrdersPerYear">
-                  Orders Per User (Annual):
-                </label>
-
-                <input
-                  type="number"
-                  id="calcOrdersPerYear"
-                  className="calc-input"
-                  value={ordersPerYear}
-                  step="1"
-                  onChange={(e) =>
-                    setOrdersPerYear(Number(e.target.value))
-                  }
-                />
+            <div className="calculator-display">
+              <div className="display-heading">
+                <span>YOUR BUSINESS SNAPSHOT</span>
+                <span className="live-indicator"><i /> LIVE</span>
               </div>
-
-
-              <div className="form-group">
-                <label htmlFor="calcMargin">
-                  Profit Margin (%):
-                </label>
-
-                <input
-                  type="number"
-                  id="calcMargin"
-                  className="calc-input"
-                  value={margin}
-                  step="5"
-                  max="100"
-                  onChange={(e) =>
-                    setMargin(Number(e.target.value))
-                  }
-                />
+              <div className="main-result">
+                <span>Lifetime Value : Acquisition Cost</span>
+                <strong>{ratio.toFixed(2)}<small>x</small></strong>
+                <em>{badgeText}</em>
               </div>
-
-
-              <div
-                className="calc-results-panel"
-                style={{
-                  padding: "16px",
-                  marginTop: "2px"
-                }}
-              >
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: "8px"
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.85rem",
-                      color: "var(--text-muted)"
-                    }}
-                  >
-                    CAC:
-                  </span>
-
-                  <strong
-                    id="outCAC"
-                    style={{
-                      color: "var(--accent-yellow)"
-                    }}
-                  >
-                    ₹{Math.round(cac).toLocaleString("en-IN")}
-                  </strong>
+              <div className="display-results">
+                <div className="display-result-row">
+                  <span><i className="result-dot yellow-dot" /> Customer Acquisition Cost (CAC)</span>
+                  <strong>{formatINR(cac)}</strong>
                 </div>
-
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    marginBottom: "8px"
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.85rem",
-                      color: "var(--text-muted)"
-                    }}
-                  >
-                    2-Yr LTV:
-                  </span>
-
-                  <strong
-                    id="outLTV"
-                    style={{
-                      color: "var(--accent-green)"
-                    }}
-                  >
-                    ₹{Math.round(ltv).toLocaleString("en-IN")}
-                  </strong>
+                <div className="display-result-row">
+                  <span><i className="result-dot green-dot" /> 2-Year Customer LTV</span>
+                  <strong>{formatINR(ltv)}</strong>
                 </div>
-
-
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    borderTop:
-                      "1px solid var(--border)",
-                    paddingTop: "8px"
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: "0.88rem",
-                      fontWeight: 600
-                    }}
-                  >
-                    LTV:CAC Ratio:
-                  </span>
-
-                  <strong
-                    id="outRatio"
-                    style={{
-                      fontSize: "1.15rem",
-                      color: "var(--text-primary)"
-                    }}
-                  >
-                    {ratio.toFixed(2)}x
-                  </strong>
+                <div className="display-result-row">
+                  <span><i className="result-dot blue-dot" /> Monthly marketing spend</span>
+                  <strong>{formatINR(adSpend)}</strong>
                 </div>
-
               </div>
-
+              <div className="calculator-advice">
+                <strong>Recommendation</strong>
+                <p>{advice}</p>
+              </div>
             </div>
-
           </div>
-
-
-          <p
-            id="outAdvice"
-            style={{
-              fontSize: "0.85rem",
-              color: "var(--text-muted)",
-              marginTop: "14px",
-              textAlign: "center"
-            }}
-          >
-            {advice}
-          </p>
-
-        </div>
-
+        </section>
 
         {/* =========================
             STARTUP PLAYBOOKS
@@ -1271,264 +1181,120 @@ function Fundamentals() {
             MOMENT MARKETING
         ========================= */}
 
-        <div
-          className="grid grid-2"
-          style={{
-            alignItems: "center",
-            marginBottom: "48px"
-          }}
-        >
+        <section className="notification-lab">
+          <div className="section-head">
+            <span className="tag red">Moment marketing studio</span>
+            <h2>Notification Preview & Manual Sender</h2>
+            <p>Explore sample campaigns, then create your own message and send a test browser notification.</p>
+          </div>
 
-          <div
-            className="card"
-            style={{ padding: "24px" }}
-          >
+          <div className="notification-lab-grid">
+            <div className="card notification-samples">
+              <h3>Try a marketing moment</h3>
+              <p className="notification-help">Select a situation to preview how a brand changes its message.</p>
+              <div className="channel-filters">
+                <button type="button" className={`filter-chip ${scenario === "ipl" ? "active" : ""}`} onClick={() => setScenario("ipl")}>🏏 IPL</button>
+                <button type="button" className={`filter-chip ${scenario === "rain" ? "active" : ""}`} onClick={() => setScenario("rain")}>🌧️ Rain</button>
+                <button type="button" className={`filter-chip ${scenario === "midnight" ? "active" : ""}`} onClick={() => setScenario("midnight")}>🌙 Late night</button>
+                <button type="button" className={`filter-chip ${scenario === "diwali" ? "active" : ""}`} onClick={() => setScenario("diwali")}>✨ Festival</button>
+              </div>
 
-            <span className="tag red">
-              Moment Marketing
-            </span>
-
-            <h3
-              style={{
-                margin: "10px 0 6px"
-              }}
-            >
-              Zomato & Blinkit Notification Hack
-            </h3>
-
-            <p
-              style={{
-                fontSize: "0.88rem",
-                marginBottom: "14px"
-              }}
-            >
-              Buttons click karke dekho context ke hisab se
-              notification kaise badalti hai:
-            </p>
-
-
-            <div
-              className="channel-filters"
-              style={{ marginBottom: "14px" }}
-            >
-
-              <button
-                className={`filter-chip ${
-                  scenario === "ipl" ? "active" : ""
-                }`}
-                onClick={() => setScenario("ipl")}
-              >
-                🏏 IPL
-              </button>
-
-              <button
-                className={`filter-chip ${
-                  scenario === "rain" ? "active" : ""
-                }`}
-                onClick={() => setScenario("rain")}
-              >
-                🌧️ Baarish
-              </button>
-
-              <button
-                className={`filter-chip ${
-                  scenario === "midnight" ? "active" : ""
-                }`}
-                onClick={() => setScenario("midnight")}
-              >
-                🍕 1:30 AM
-              </button>
-
-              <button
-                className={`filter-chip ${
-                  scenario === "diwali" ? "active" : ""
-                }`}
-                onClick={() => setScenario("diwali")}
-              >
-                ✨ Festive
-              </button>
-
-            </div>
-
-
-            <div
-              className="phone-mockup"
-              style={{
-                maxWidth: "100%",
-                padding: "14px"
-              }}
-            >
-
-              <div
-                id="activePushCard"
-                className="push-card"
-                style={{ margin: 0 }}
-              >
-
-                <div className="push-header">
-
-                  <div className="push-app">
-
-                    <span
-                      id="notifAppIcon"
-                      className={`app-icon ${activeNotification.iconClass}`}
-                    >
-                      {activeNotification.icon}
-                    </span>
-
-                    <span id="notifAppName">
-                      {activeNotification.app}
-                    </span>
-
+              <div className="phone-mockup sample-phone">
+                <div className="phone-speaker" />
+                <div className="push-card" style={{ margin: 0 }}>
+                  <div className="push-header">
+                    <div className="push-app">
+                      <span className={`app-icon ${activeNotification.iconClass}`}>{activeNotification.icon}</span>
+                      <span>{activeNotification.app}</span>
+                    </div>
+                    <span className="push-time">{activeNotification.time}</span>
                   </div>
-
-                  <span
-                    id="notifTime"
-                    className="push-time"
-                  >
-                    {activeNotification.time}
-                  </span>
-
+                  <div className="push-title">{activeNotification.title}</div>
+                  <div className="push-body">{activeNotification.body}</div>
                 </div>
-
-
-                <div
-                  id="notifTitle"
-                  className="push-title"
-                >
-                  {activeNotification.title}
-                </div>
-
-                <div
-                  id="notifBody"
-                  className="push-body"
-                >
-                  {activeNotification.body}
-                </div>
-
               </div>
-
             </div>
 
-          </div>
-
-
-          {/* BILLBOARD */}
-
-          <div
-            className="card"
-            style={{
-              padding: "24px",
-              textAlign: "center"
-            }}
-          >
-
-            <span className="tag">
-              The Famous Billboard War
-            </span>
-
-            <h3
-              style={{
-                margin: "10px 0 6px"
-              }}
-            >
-              "Doodh vs Kheer" OOH Campaign
-            </h3>
-
-            <p
-              style={{
-                fontSize: "0.88rem",
-                marginBottom: "14px"
-              }}
-            >
-              Sunny Deol ke classic dialogue ko twist karke
-              brands ne social-media attention generate ki.
-            </p>
-
-
-            <div
-              className="billboard-container"
-              style={{ margin: "10px 0" }}
-            >
-
-              <div
-                className="billboard-box blinkit-bb"
-                style={{
-                  padding: "18px 12px",
-                  minHeight: "110px"
-                }}
-              >
-
-                <div
-                  className="billboard-text"
-                  style={{
-                    fontSize: "1.15rem"
-                  }}
-                >
-                  Doodh mangoge,
-                  <br />
-                  doodh denge!
+            <div className="card notification-composer">
+              <div className="composer-heading">
+                <div>
+                  <span className="tag green">Create your own</span>
+                  <h3>Manual Notification Sender</h3>
                 </div>
-
-                <div
-                  className="billboard-tagline"
-                  style={{
-                    fontSize: "0.75rem"
-                  }}
-                >
-                  Blinkit • 10 Mins
-                </div>
-
+                <span className="composer-icon">✉</span>
               </div>
-
-
-              <div
-                className="billboard-box zomato-bb"
-                style={{
-                  padding: "18px 12px",
-                  minHeight: "110px"
-                }}
-              >
-
-                <div
-                  className="billboard-text"
-                  style={{
-                    fontSize: "1.15rem"
-                  }}
-                >
-                  Kheer mangoge,
-                  <br />
-                  kheer denge!
-                </div>
-
-                <div
-                  className="billboard-tagline"
-                  style={{
-                    fontSize: "0.75rem"
-                  }}
-                >
-                  Zomato • Delivery
-                </div>
-
+              <div className="form-group">
+                <label htmlFor="customApp">Brand / app name</label>
+                <select id="customApp" className="calc-input" value={customApp} onChange={(e) => setCustomApp(e.target.value)}>
+                  <option>Zomato</option>
+                  <option>Blinkit</option>
+                  <option>My Startup</option>
+                </select>
               </div>
-
+              <div className="form-group">
+                <label htmlFor="customTitle">Notification title</label>
+                <input id="customTitle" className="calc-input" maxLength="60" value={customTitle}
+                  onChange={(e) => setCustomTitle(e.target.value)} placeholder="Write a short catchy title" />
+                <small className="field-count">{customTitle.length}/60</small>
+              </div>
+              <div className="form-group">
+                <label htmlFor="customBody">Notification message</label>
+                <textarea id="customBody" className="calc-input notification-textarea" maxLength="180" value={customBody}
+                  onChange={(e) => setCustomBody(e.target.value)} placeholder="Write your campaign message..." />
+                <small className="field-count">{customBody.length}/180</small>
+              </div>
+              <div className="notification-live-preview">
+                <span>LIVE PREVIEW</span>
+                <strong>{customApp}</strong>
+                <b>{customTitle || "Your notification title"}</b>
+                <p>{customBody || "Your notification message will appear here."}</p>
+              </div>
+              <button type="button" className="btn btn-primary send-notification-btn" onClick={sendCustomNotification}>
+                Send test notification →
+              </button>
+              {notificationStatus && <p className="notification-status" role="status">{notificationStatus}</p>}
+              <p className="notification-disclaimer">This is a local browser demo. It does not send messages to real customers or to Zomato/Blinkit users. Browser permission may be required.</p>
             </div>
-
-            <p
-              style={{
-                fontSize: "0.8rem",
-                color: "var(--text-dim)",
-                marginTop: "8px"
-              }}
-            >
-              Viral brand interactions show how context-based
-              marketing can create attention.
-            </p>
-
           </div>
 
+          {sentNotifications.length > 0 && (
+            <div className="notification-history card">
+              <div className="history-heading">
+                <div><h3>Recent test notifications</h3><p>Latest messages created in this session</p></div>
+                <button type="button" className="calc-small-btn" onClick={clearNotificationHistory}>Clear history</button>
+              </div>
+              {sentNotifications.map((item) => (
+                <div className="history-item" key={item.id}>
+                  <div><strong>{item.title}</strong><p>{item.app} · {item.body}</p></div>
+                  <time>{item.time}</time>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* BILLBOARD */}
+
+        <div className="card billboard-feature" style={{ padding: "24px", textAlign: "center", margin: "36px 0 48px" }}>
+          <span className="tag">The Famous Billboard War</span>
+          <h3 style={{ margin: "10px 0 6px" }}>"Doodh vs Kheer" OOH Campaign</h3>
+          <p style={{ fontSize: "0.88rem", marginBottom: "14px" }}>
+            Sunny Deol ke classic dialogue ko twist karke brands ne social-media attention generate ki.
+          </p>
+          <div className="billboard-container" style={{ margin: "10px 0" }}>
+            <div className="billboard-box blinkit-bb" style={{ padding: "18px 12px", minHeight: "110px" }}>
+              <div className="billboard-text" style={{ fontSize: "1.15rem" }}>Doodh mangoge,<br />doodh denge!</div>
+              <div className="billboard-tagline" style={{ fontSize: "0.75rem" }}>Blinkit • 10 Mins</div>
+            </div>
+            <div className="billboard-box zomato-bb" style={{ padding: "18px 12px", minHeight: "110px" }}>
+              <div className="billboard-text" style={{ fontSize: "1.15rem" }}>Kheer mangoge,<br />kheer denge!</div>
+              <div className="billboard-tagline" style={{ fontSize: "0.75rem" }}>Zomato • Delivery</div>
+            </div>
+          </div>
+          <p style={{ fontSize: "0.8rem", color: "var(--text-dim)", marginTop: "8px" }}>
+            Viral brand interactions show how context-based marketing can create attention.
+          </p>
         </div>
-
 
         {/* =========================
             GOLDEN RULES
