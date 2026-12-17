@@ -636,7 +636,7 @@ function Fundamentals() {
 
                 <p style={{ marginTop: "2px" }}>
                   Local kirana shops se scheduled grocery delivery
-                  model ke saath shuru hua.
+                  model ke saath shuru thaa.
                 </p>
               </div>
 
