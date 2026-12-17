@@ -1117,7 +1117,7 @@ function Fundamentals() {
                 </strong>
 
                 <p style={{ marginTop: "2px" }}>
-                  COVID period mein founders ne quick-commerce model
+                  COVID period ke time mein founders ne quick-commerce model
                   ke saath 10-minute grocery delivery proposition build kiya.
                 </p>
               </div>
