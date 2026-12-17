@@ -252,7 +252,7 @@ function Fundamentals() {
             </h3>
 
             <p>
-              Agar product bekaar hai, toh marketing sirf ek
+              Agar product bekaar hai, ya beneficial nahi hai toh marketing sirf ek
               <em> leaky bucket </em>
               mein paani bharna hai. Pehle 100 loyal users banao jo bole
               ki "yeh product band hua toh meri life ruk jayegi", uske
