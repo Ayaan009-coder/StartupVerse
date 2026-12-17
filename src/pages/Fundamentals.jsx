@@ -323,7 +323,7 @@ function Fundamentals() {
               Blinkit ne prove kiya ki distribution aur speed hi
               powerful marketing differentiators ho sakte hain.
               10-minute delivery ne word-of-mouth generate kiya aur
-              convenience ko brand identity ka part banaya, so speed is marketing.
+              convenience ko brand identity ka part banaya.
             </p>
 
             <div className="skill-meter">
